@@ -27,8 +27,8 @@ trait MethodCreateAddressFromOrderAddress
                     $orderAddress->getAddress2().' - '.$orderAddress->getAddress3() :
                     $orderAddress->getAddress2()
             )
-            ->setPhoneNumber(trim(str_replace(' ', '', $orderAddress->getPhone())))
-            ->setMobileNumber(trim(str_replace(' ', '', $orderAddress->getCellphone())))
+            ->setPhoneNumber(trim(str_replace(' ', '', (string) $orderAddress->getPhone())))
+            ->setMobileNumber(trim(str_replace(' ', '', (string) $orderAddress->getCellphone())))
             ->setEmail($customer->getEmail())
             ->setLanguage(strtoupper(LangQuery::create()->filterByByDefault(true)->findOne()->getCode()))
             ;
