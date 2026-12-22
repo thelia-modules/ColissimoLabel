@@ -52,6 +52,13 @@
                     emptyMessage: 'No bordereau has been generated yet'|trans({}, domain),
                 }) }}
 
+                {{ component('BoPagination', {
+                    route: 'colissimo_label_bordereau_list',
+                    currentPage: currentPage,
+                    lastPage: lastPage,
+                    testid: 'colissimo-bordereaux-pagination',
+                }) }}
+
                 {{ component('BoConfirmDialog', {
                     id: 'colissimo-bordereau-delete',
                     title: 'Delete bordereau'|trans({}, domain),

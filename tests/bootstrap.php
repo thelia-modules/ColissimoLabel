@@ -5,7 +5,8 @@
  * vendor/bin/phpunit --bootstrap vendor/thelia/modules/ColissimoLabel/tests/bootstrap.php vendor/thelia/modules/ColissimoLabel/tests
  */
 
-require_once getcwd().'/vendor/autoload.php';
+// The test bootstrap of Thelia loads the environment the tests that boot the kernel need.
+require_once is_file(getcwd().'/tests/bootstrap.php') ? getcwd().'/tests/bootstrap.php' : getcwd().'/vendor/autoload.php';
 
 // Thelia loads the module classes when the kernel boots; these tests run without it.
 spl_autoload_register(static function (string $class): void {
