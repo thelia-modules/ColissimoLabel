@@ -29,6 +29,8 @@ class BordereauController extends AdminController
 {
     private const FLASH_ERROR = 'colissimo_label_bordereau_error';
 
+    private const BORDEREAUX_PER_PAGE = 20;
+
     public function __construct(private readonly Environment $twig)
     {
     }
@@ -45,10 +47,11 @@ class BordereauController extends AdminController
 
         $errors = $request->getSession()->getFlashBag()->get(self::FLASH_ERROR);
 
-        return $this->renderBordereauList($errors[0] ?? null);
+        // Read from the raw bag: an array in the address must not end in an error.
+        return $this->renderBordereauList($errors[0] ?? null, $request->query->all()['page'] ?? '1');
     }
 
-    private function renderBordereauList(?string $error): Response
+    private function renderBordereauList(?string $error, mixed $requestedPage): Response
     {
         /* We make sure the folders exist, and create them otherwise */
         ColissimoLabel::checkLabelFolder();
@@ -71,10 +74,18 @@ class BordereauController extends AdminController
         sort($bordereaux);
         $bordereaux = array_reverse($bordereaux);
 
+        // A page that does not exist, or is not a number, shows the last one.
+        $lastPage = max(1, (int) ceil(\count($bordereaux) / self::BORDEREAUX_PER_PAGE));
+        $currentPage = \is_string($requestedPage) && ctype_digit($requestedPage) ? (int) $requestedPage : 0;
+        if ($currentPage < 1 || $currentPage > $lastPage) {
+            $currentPage = $lastPage;
+        }
+        $bordereaux = \array_slice($bordereaux, ($currentPage - 1) * self::BORDEREAUX_PER_PAGE, self::BORDEREAUX_PER_PAGE);
+
         /* We render the page */
         return new Response($this->twig->render(
             '@ColissimoLabelModule/backOffice/default-twig/colissimo-label/bordereau-list.html.twig',
-            compact('lastBordereauDate', 'bordereaux', 'error')
+            compact('lastBordereauDate', 'bordereaux', 'error', 'currentPage', 'lastPage')
         ));
     }
 
